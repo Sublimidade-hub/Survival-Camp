@@ -1,1 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo de Sobrevivência</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #111317;
+      color: #f3f4f6;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 12px;
+    }
+
+    #hud {
+      width: 800px;
+      max-width: 95vw;
+      display: flex;
+      justify-content: space-between;
+      background: #1c2028;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #2d3340;
+      font-size: 14px;
+    }
+
+    canvas {
+      background-color: #18221b;
+      border: 2px solid #374151;
+      border-radius: 8px;
+      max-width: 95vw;
+      height: auto;
+      display: block;
+    }
+
+    .dica {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div>Vida: <span id="vida">100</span></div>
+    <div>Fome: <span id="fome">100</span></div>
+    <div>Tempo: <span id="tempo">0</span>s</div>
+  </div>
+
+  <canvas id="jogo" width="800" height="500"></canvas>
+  <p class="dica">Usa as setas ou WASD para te moveres.</p>
+
+  <script>
+    const canvas = document.getElementById("jogo");
+    const ctx = canvas.getContext("2d");
+
+    const vidaEl = document.getElementById("vida");
+    const fomeEl = document.getElementById("fome");
+    const tempoEl = document.getElementById("tempo");
+
+    const jogador = {
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      tamanho: 20,
+      velocidade: 3.5,
+      vida: 100,
+      fome: 100
+    };
+
+    const teclas = {};
+    let segundos = 0;
+
+    window.addEventListener("keydown", (e) => {
+      teclas[e.key.toLowerCase()] = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      teclas[e.key.toLowerCase()] = false;
+    });
+
+    function atualizar() {
+      if (teclas["arrowup"] || teclas["w"]) jogador.y -= jogador.velocidade;
+      if (teclas["arrowdown"] || teclas["s"]) jogador.y += jogador.velocidade;
+      if (teclas["arrowleft"] || teclas["a"]) jogador.x -= jogador.velocidade;
+      if (teclas["arrowright"] || teclas["d"]) jogador.x += jogador.velocidade;
+
+      // Impede sair dos limites do mapa
+      jogador.x = Math.max(jogador.tamanho / 2, Math.min(canvas.width - jogador.tamanho / 2, jogador.x));
+      jogador.y = Math.max(jogador.tamanho / 2, Math.min(canvas.height - jogador.tamanho / 2, jogador.y));
+
+      vidaEl.textContent = Math.max(0, Math.floor(jogador.vida));
+      fomeEl.textContent = Math.max(0, Math.floor(jogador.fome));
+      tempoEl.textContent = Math.floor(segundos);
+    }
+
+    function desenhar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Desenha o jogador
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(
+        jogador.x - jogador.tamanho / 2,
+        jogador.y - jogador.tamanho / 2,
+        jogador.tamanho,
+        jogador.tamanho
+      );
+    }
+
+    let ultimoTempo = performance.now();
+
+    function loop(agora) {
+      const delta = (agora - ultimoTempo) / 1000;
+      ultimoTempo = agora;
+
+      segundos += delta;
+      jogador.fome = Math.max(0, jogador.fome - delta * 1.5);
+
+      if (jogador.fome <= 0) {
+        jogador.vida = Math.max(0, jogador.vida - delta * 4);
+      }
+
+      atualizar();
+      desenhar();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
 
